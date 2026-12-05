@@ -51,7 +51,24 @@ export default {
     const short = SHORT[path.toLowerCase()];
     if (short) return new Response(null, { status: 302, headers: { Location: short, "X-Robots-Tag": "noindex", "Cache-Control": "no-store", "Strict-Transport-Security": "max-age=31536000; includeSubDomains" } });
 
+    // A published page's pictures.
+    if (env.PAGES && path.startsWith("/_a/")) return env.PAGES.fetch(new Request(`https://pages.adammirmina.com${path}`, request));
+
+    // Only a path share does not have goes on to the pages seamless publishes
+    // (adammirmina.com/<slug>, sandboxed there), so one never shadows the other.
+    const slug = /^\/[a-z0-9]+(-[a-z0-9]+)*$/.test(path) && env.PAGES;
+    const toPages = (r) => env.PAGES.fetch(new Request(`https://pages.adammirmina.com${path}${url.search}`, r));
+    // share cannot be asked with a POST (it errors on a path it does not have),
+    // so a page's PIN form asks it with a GET first.
+    if (slug && request.method === "POST" && (await env.SHARE.fetch(new Request(url, { headers: request.headers }))).status === 404) {
+      const page = await toPages(request.clone());
+      if (page.status !== 404) return page;
+    }
     const shared = await env.SHARE.fetch(request);
+    if (shared.status === 404 && slug && request.method !== "POST") {
+      const page = await toPages(request);
+      if (page.status !== 404) return page;
+    }
     if (shared.status === 404) return next.fetch(request, env, ctx);
     const h = new Headers(shared.headers);
     h.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
