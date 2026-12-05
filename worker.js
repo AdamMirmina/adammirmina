@@ -12,6 +12,7 @@
 // else, which goes to share; a 404 from share falls back to the site's own
 // not-found page, so an unknown path still looks like this site.
 
+import { dotlessRedirect } from "./dothost.js";
 import next from "./.open-next/worker.js";
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
 
@@ -33,6 +34,8 @@ function scheme(request, url) {
 
 export default {
   async fetch(request, env, ctx) {
+    const dotless = dotlessRedirect(request);
+    if (dotless) return dotless;
     const url = new URL(request.url);
     const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
     const path = url.pathname.replace(/\/+$/, "") || "/";
