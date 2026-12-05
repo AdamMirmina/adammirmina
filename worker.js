@@ -20,7 +20,9 @@ const APEX = "adammirmina.com";
 // Every route Next builds here (app-paths-manifest.json), plus its own
 // runtime paths. A new page or route handler in app/ is a line here too.
 const OWN = new Set(["/", "/og-card", "/robots.txt", "/sitemap.xml", "/favicon.ico", "/icon.png", "/apple-icon.png"]);
-const ownPrefix = (p) => p.startsWith("/_next/") || p.startsWith("/cdn-cgi/") || p.startsWith("/og-card/");
+// A path here wins over a share page of the same name.
+const SHORT = { "/ling": "https://seamless.adammirmina.com/p/ling-slang-7d5c" };
+const ownPrefix =(p) => p.startsWith("/_next/") || p.startsWith("/cdn-cgi/") || p.startsWith("/og-card/");
 
 function scheme(request, url) {
   const forwarded = request.headers.get("x-forwarded-proto");
@@ -44,6 +46,10 @@ export default {
       url.protocol = "https:";
       return Response.redirect(url.toString(), 301);
     }
+
+    // Short addresses he types by hand. 302, so one can be pointed elsewhere.
+    const short = SHORT[path.toLowerCase()];
+    if (short) return new Response(null, { status: 302, headers: { Location: short, "X-Robots-Tag": "noindex", "Cache-Control": "no-store", "Strict-Transport-Security": "max-age=31536000; includeSubDomains" } });
 
     const shared = await env.SHARE.fetch(request);
     if (shared.status === 404) return next.fetch(request, env, ctx);
