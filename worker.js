@@ -50,6 +50,16 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
+    // A deck's presenter remote: the same address with a ! on the end (adammirmina.com/ling!)
+    // opens the remote for that deck on seamless, where the deck lives.
+    if (path.endsWith("!")) {
+      const bare = path.slice(0, -1).toLowerCase();
+      const deck = SHORT[bare] || (/^\/[a-z0-9]+(-[a-z0-9]+)*-[a-z2-9]{4}$/.test(bare) ? `https://seamless.adammirmina.com/p${bare}` : "");
+      if (deck && deck.startsWith("https://seamless.adammirmina.com/p/")) {
+        return new Response(null, { status: 302, headers: { Location: `${deck}!${url.search}`, "X-Robots-Tag": "noindex", "Cache-Control": "no-store", "Strict-Transport-Security": "max-age=31536000; includeSubDomains" } });
+      }
+    }
+
     // Short addresses he types by hand. 302, so one can be pointed elsewhere.
     const short = SHORT[path.toLowerCase()];
     if (short) return new Response(null, { status: 302, headers: { Location: short, "X-Robots-Tag": "noindex", "Cache-Control": "no-store", "Strict-Transport-Security": "max-age=31536000; includeSubDomains" } });
