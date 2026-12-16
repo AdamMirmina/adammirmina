@@ -103,3 +103,8 @@ body {
     rgba(25, 23, 19, 0.045) 11px 12px
   );
 }
+
+/* No double-tap zoom; pinch zoom stays. */
+@layer base {
+  * { touch-action: manipulation; }
+}
