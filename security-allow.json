@@ -1,0 +1,5 @@
+{
+  "allow": [
+    { "rule": "a03-innerhtml", "file": "app/layout.tsx", "reason": "JSON-LD script body is JSON.stringify of a fixed literal object; no input reaches it" }
+  ]
+}
