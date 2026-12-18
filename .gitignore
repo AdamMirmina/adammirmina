@@ -66,3 +66,8 @@ _shots/
 # Agent rules: delivered locally by sync, never published.
 AGENTS.md
 CLAUDE.md
+
+# Credentials never get committed.
+.dev.vars
+.dev.vars.*
+!.dev.vars.example

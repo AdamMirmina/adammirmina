@@ -1,4 +1,5 @@
 {
+  "observability": { "enabled": true },
   // adammirmina.com — personal site, Next.js on Cloudflare Workers via OpenNext.
   // Workers rather than Vercel per the standing default for anything new here.
   "name": "adammirmina",
